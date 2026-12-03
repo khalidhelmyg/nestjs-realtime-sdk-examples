@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Video calling · nestjs-realtime-sdk example 01</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-state="signed-out">
+    <header class="topbar">
+      <h1>Video calling</h1>
+      <span id="connection" class="badge" data-online="false">Offline</span>
+    </header>
+
+    <main>
+      <!-- 1. Sign in -->
+      <section id="login-panel" class="card" aria-labelledby="login-title">
+        <h2 id="login-title">Sign in</h2>
+        <p class="hint">Pick any name. Open a second window and sign in as someone else.</p>
+        <form id="login-form" autocomplete="off">
+          <label for="username">Your name</label>
+          <input id="username" name="username" required minlength="2" maxlength="32" pattern="[A-Za-z0-9_\-]+" placeholder="alice" />
+          <button type="submit">Sign in</button>
+        </form>
+      </section>
+
+      <!-- 2. Call someone -->
+      <section id="call-panel" class="card" aria-labelledby="call-title">
+        <div class="row space-between">
+          <h2 id="call-title">Signed in as <span id="me"></span></h2>
+          <button id="sign-out" type="button" class="secondary">Sign out</button>
+        </div>
+        <form id="call-form" autocomplete="off">
+          <label for="callee">Call</label>
+          <input id="callee" name="callee" required minlength="2" maxlength="32" pattern="[A-Za-z0-9_\-]+" placeholder="bob" />
+          <button id="call-button" type="submit">Video call</button>
+        </form>
+      </section>
+
+      <!-- 3. Incoming call -->
+      <section id="incoming-panel" class="card highlight" role="alertdialog" aria-labelledby="incoming-text">
+        <p id="incoming-text"></p>
+        <div class="row">
+          <button id="accept" type="button" class="accept">Accept</button>
+          <button id="reject" type="button" class="danger">Decline</button>
+        </div>
+      </section>
+
+      <p id="status" role="status" aria-live="polite"></p>
+
+      <!-- 4. Call screen -->
+      <section id="call-screen" aria-label="Call">
+        <div class="videos">
+          <video id="remote-video" autoplay playsinline></video>
+          <video id="local-video" autoplay playsinline muted></video>
+        </div>
+        <div class="row controls">
+          <button id="toggle-mic" type="button" class="secondary" aria-pressed="false">Mute</button>
+          <button id="toggle-camera" type="button" class="secondary" aria-pressed="false">Camera off</button>
+          <button id="hang-up" type="button" class="danger">Hang up</button>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
