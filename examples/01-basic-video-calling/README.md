@@ -21,21 +21,22 @@ flowchart LR
     B["Browser B (bob)<br/>index.html, app.js"]
     subgraph S["NestJS backend"]
         direction TB
-        H["AuthController<br/>UsersController"]
-        W["AuthenticatedIoAdapter<br/>verifies the login token"]
+        H["AuthController, UsersController<br/>(HTTP: login, status, ICE config)"]
+        W["AuthenticatedIoAdapter<br/>(verifies the login token)"]
         subgraph SDK["nestjs-realtime-sdk"]
             direction TB
             G["SignalingGateway"]
             C["CallService"]
             P["PresenceService"]
             R["InMemoryCallRepository"]
+            G --> C
+            C --> R
+            G --> P
         end
         W --> G
     end
-    A -->|"HTTP: login, status, ICE config"| H
-    B -->|"HTTP"| H
-    A <-->|"Socket.IO: call events, offer, answer, ICE"| W
-    B <-->|"Socket.IO"| W
+    A <-->|"HTTP + Socket.IO"| S
+    S <-->|"HTTP + Socket.IO"| B
     A <-.->|"WebRTC: audio and video, peer to peer"| B
 ```
 
