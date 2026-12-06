@@ -15,22 +15,28 @@ A complete video calling app: a NestJS backend using [`nestjs-realtime-sdk`](htt
 
 ## 2. Architecture
 
-```
- Browser A (alice)                    NestJS backend                    Browser B (bob)
- ┌──────────────┐   HTTP: login,      ┌──────────────────────────┐      ┌──────────────┐
- │ index.html   │   status, ICE cfg   │ AuthController           │      │ index.html   │
- │ app.js       │ ──────────────────▶ │ UsersController          │ ◀──  │ app.js       │
- │              │                     │                          │      │              │
- │              │   Socket.IO:        │ AuthenticatedIoAdapter   │      │              │
- │              │   call events,      │  └ verifies token        │      │              │
- │              │   offer/answer/ICE  │ nestjs-realtime-sdk      │      │              │
- │              │ ◀─────────────────▶ │  ├ SignalingGateway      │ ◀──▶ │              │
- │              │                     │  ├ CallService           │      │              │
- │              │                     │  ├ PresenceService       │      │              │
- │              │                     │  └ InMemoryCallRepository│      │              │
- └──────┬───────┘                     └──────────────────────────┘      └──────┬───────┘
-        │                                                                      │
-        └──────────────── WebRTC: audio + video, peer to peer ─────────────────┘
+```mermaid
+flowchart LR
+    A["Browser A (alice)<br/>index.html, app.js"]
+    B["Browser B (bob)<br/>index.html, app.js"]
+    subgraph S["NestJS backend"]
+        direction TB
+        H["AuthController<br/>UsersController"]
+        W["AuthenticatedIoAdapter<br/>verifies the login token"]
+        subgraph SDK["nestjs-realtime-sdk"]
+            direction TB
+            G["SignalingGateway"]
+            C["CallService"]
+            P["PresenceService"]
+            R["InMemoryCallRepository"]
+        end
+        W --> G
+    end
+    A -->|"HTTP: login, status, ICE config"| H
+    B -->|"HTTP"| H
+    A <-->|"Socket.IO: call events, offer, answer, ICE"| W
+    B <-->|"Socket.IO"| W
+    A <-.->|"WebRTC: audio and video, peer to peer"| B
 ```
 
 The backend only coordinates (signaling). Audio and video never pass through it.
